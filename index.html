@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ec4899"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><title>Secretary</title>
+<style>
+:root{--p:#ec4899;--pd:#be185d;--pl:#fff0f6;--pm:#fbcfe8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--pl);color:#3b0a24;display:flex;flex-direction:column;height:100vh}
+header{background:var(--p);color:#fff;padding:14px 18px;font-size:1.3rem;font-weight:700}
+main{flex:1;overflow:auto;padding:16px;max-width:760px;width:100%;margin:auto}
+nav{display:flex;background:#fff;border-top:2px solid var(--pm)}
+nav button{flex:1;padding:14px 4px;border:0;background:none;font-size:.95rem;color:var(--pd)}
+nav button.on{background:var(--pm);font-weight:700}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px #ec489922}
+.btn{background:var(--p);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:1rem;margin:4px 4px 4px 0}
+.btn.alt{background:var(--pm);color:var(--pd)}
+textarea,input,select{width:100%;padding:10px;border:2px solid var(--pm);border-radius:12px;font-size:1rem;margin:4px 0}
+.msg{padding:10px 14px;border-radius:16px;margin:6px 0;max-width:85%}
+.me{background:var(--p);color:#fff;margin-left:auto}.bot{background:#fff;border:1px solid var(--pm)}
+.fc{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.3rem;cursor:pointer;background:#fff;border:3px solid var(--p);border-radius:20px;padding:20px}
+.tag{display:inline-block;background:var(--pm);color:var(--pd);border-radius:8px;padding:2px 8px;font-size:.8rem}
+.hide{display:none}
+</style></head><body>
+<header>🌸 Secretary</header>
+<main>
+<section id="home"></section>
+<section id="chat" class="hide"><div id="log"></div>
+<div style="display:flex;gap:6px"><input id="in" placeholder="Napiš zprávu..."><button class="btn" onclick="send()">Poslat</button></div></section>
+<section id="notes" class="hide">
+<div class="card"><b>Zápisky</b><input id="subj" placeholder="Předmět / téma"><textarea id="txt" rows="8" placeholder="Vlož zápisky..."></textarea>
+<button class="btn" onclick="saveNote()">Odeslat ke kontrole</button></div><div id="nlist"></div></section>
+<section id="learn" class="hide"><div class="card"><b>Flashcards</b>
+<div class="fc" id="fc" onclick="flip()">Žádné kartičky</div>
+<div style="margin-top:8px"><button class="btn alt" onclick="mark(0)">Nevěděla jsem</button><button class="btn" onclick="mark(1)">Věděla jsem</button></div>
+<p>Správně v řadě: <b id="streak">0</b> / 5 <span class="tag" id="lockmsg"></span></p></div>
+<div class="card"><b>Přidat kartičku</b><input id="q" placeholder="Otázka"><input id="a" placeholder="Odpověď"><button class="btn" onclick="addCard()">Přidat</button></div></section>
+<section id="set" class="hide"><div class="card"><b>Nastavení</b>
+<label>E-mail pro oznámení</label><input id="email">
+<label>Připomenout učení (dnů předem)</label><input id="days" type="number" value="7">
+<label>Limit v zakázané aplikaci (min)</label><input id="lim" type="number" value="10">
+<button class="btn" onclick="saveSet()">Uložit</button>
+<button class="btn alt" onclick="notif()">Povolit oznámení</button>
+<button class="btn alt" onclick="demo()">Test: nová známka s ?</button></div></section>
+</main>
+<nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id),L=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d)),S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const tabs={home:'🏠 Přehled',chat:'💬 Chat',notes:'📝 Zápisky',learn:'🃏 Učení',set:'⚙️ Nastavení'};
+let cards=L('cards',[{q:'Hlavní město Francie?',a:'Paříž'},{q:'2 + 2 · 3',a:'8'}]),idx=0,shown=false,streak=0;
+$('nav').innerHTML=Object.keys(tabs).map(k=>`<button id="b-${k}" onclick="go('${k}')">${tabs[k]}</button>`).join('');
+function go(t){Object.keys(tabs).forEach(k=>{$(k).classList.toggle('hide',k!=t);$('b-'+k).classList.toggle('on',k==t)});if(t=='home')home();if(t=='notes')notesList();if(t=='learn')show()}
+function home(){const ev=L('events',[]);$('home').innerHTML=`<div class="card"><b>Ahoj Darijo 👋</b><p>Zápisků: ${L('notes',[]).length} · Kartiček: ${cards.length}</p></div>
+<div class="card"><b>Nadcházející klasifikace (?)</b>${ev.length?ev.map(e=>`<p>📅 ${e.date} – <b>${e.subj}</b>: ${e.desc}</p>`).join(''):'<p>Zatím nic. (Bakaláři se napojí později.)</p>'}</div>`}
+function bot(t){const d=document.createElement('div');d.className='msg bot';d.textContent=t;$('log').append(d)}
+function send(){const v=$('in').value.trim();if(!v)return;const d=document.createElement('div');d.className='msg me';d.textContent=v;$('log').append(d);$('in').value='';
+setTimeout(()=>bot('Zatím jsem jen ukázka 🌸 Až připojíme server s AI, odpovím na: "'+v+'"'),400)}
+function saveNote(){const n=L('notes',[]);if(!$('txt').value.trim())return;n.unshift({s:$('subj').value||'Bez názvu',t:$('txt').value,st:'čeká na kontrolu'});S('notes',n);$('txt').value='';notesList()}
+function notesList(){$('nlist').innerHTML=L('notes',[]).map(n=>`<div class="card"><b>${n.s}</b> <span class="tag">${n.st}</span><p>${n.t.slice(0,150)}</p></div>`).join('')}
+function show(){const c=cards[idx];$('fc').textContent=c?(shown?c.a:c.q):'Žádné kartičky';$('streak').textContent=streak}
+function flip(){shown=!shown;show()}
+function mark(ok){streak=ok?streak+1:0;idx=(idx+1)%Math.max(cards.length,1);shown=false;$('lockmsg').textContent=streak>=5?'🔓 odemčeno!':'';show()}
+function addCard(){if(!$('q').value)return;cards.push({q:$('q').value,a:$('a').value});S('cards',cards);$('q').value=$('a').value='';show()}
+function saveSet(){S('set',{email:$('email').value,days:$('days').value,lim:$('lim').value});alert('Uloženo')}
+async function notif(){alert(await Notification.requestPermission())}
+function demo(){const e=L('events',[]);const d=new Date(Date.now()+7*864e5).toLocaleDateString('cs');e.push({date:d,subj:'Matematika',desc:'Písemka – funkce (?)'});S('events',e);
+if(Notification.permission=='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('Nová klasifikace (?)',{body:'Matematika – písemka. Připrav zápisky!',icon:'icon-192.png'}));alert('Přidáno do přehledu')}
+const s=L('set',{});if(s.email){$('email').value=s.email;$('days').value=s.days;$('lim').value=s.lim}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+bot('Ahoj, jsem Secretary 🌸 Napiš mi, s čím pomoct.');go('home');
+</script></body></html>
