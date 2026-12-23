@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0814">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Secretary</title>
+<style>
+:root{--bg:#fff5f9;--card:#ffffff;--pink:#ffd9e8;--pink2:#ffb3d1;--pink3:#ff8fbb;--text:#8a4a66;--soft:#fff0f6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif;color:var(--text);min-height:100vh;
+background-color:var(--bg);
+background-image:radial-gradient(#ffe3ef 2.5px,transparent 3px),radial-gradient(#ffeaf3 2px,transparent 2.5px);
+background-size:34px 34px,34px 34px;background-position:0 0,17px 17px}
+header{background:linear-gradient(180deg,#ffe0ee,#ffcfe3);padding:12px 18px 16px;text-align:center;border-bottom-left-radius:34px;border-bottom-right-radius:34px;box-shadow:0 6px 16px #ffb3d144}
+.bow{width:84px;height:auto;display:block;margin:0 auto -2px}
+header h1{margin:0;font-size:1.6rem;letter-spacing:.5px;color:#d9628f}
+header p{margin:2px 0 0;font-size:.9rem;opacity:.85}
+main{max-width:720px;margin:0 auto;padding:18px 14px 40px}
+.box{background:var(--card);border-radius:28px;padding:18px;margin-bottom:18px;border:3px solid var(--pink);box-shadow:0 6px 0 var(--pink),0 10px 18px #ffb3d133;position:relative}
+h2{margin:0 0 10px;font-size:1.15rem;color:#d9628f}
+button,select,textarea,input{font:inherit;border-radius:18px;border:2.5px solid var(--pink);padding:10px 16px;color:var(--text);background:#fffafc}
+button{background:var(--pink2);color:#fff;border:none;font-weight:700;cursor:pointer;margin:5px 5px 5px 0;box-shadow:0 4px 0 var(--pink3);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink3)}
+button.light{background:var(--pink);color:var(--text);box-shadow:0 4px 0 var(--pink2)}
+button:disabled{opacity:.45}
+textarea{width:100%;min-height:110px}
+input[type=text]{width:100%}
+select{max-width:100%}
+.card{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.35rem;padding:22px;background:var(--soft);border:3.5px dashed var(--pink2);border-radius:26px;margin:12px 0;white-space:pre-wrap}
+.streak{font-size:1.05rem;margin:8px 0 4px}
+.dots span{display:inline-block;width:26px;height:26px;margin-right:6px;background:#ffe3ef;border-radius:50%;border:2px solid var(--pink)}
+.dots span.on{background:var(--pink3);border-color:var(--pink3);box-shadow:0 0 0 3px #ffd9e8}
+.msg{margin-top:8px;font-size:.95rem}
+.small{font-size:.85rem;opacity:.85}
+#yesBtn{background:#a8e6c1;box-shadow:0 4px 0 #7fcf97;color:#2d6a47}
+#noBtn{background:#ffc4c4;box-shadow:0 4px 0 #f59a9a;color:#8a3a3a}
+
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:.78rem;opacity:.7}
+.day{min-height:54px;border-radius:14px;background:#fff7fb;border:2px solid var(--pink);padding:3px;font-size:.8rem;cursor:pointer;text-align:center;color:var(--text);box-shadow:none;margin:0;font-weight:500}
+.day:active{transform:none;box-shadow:none}
+.day.empty{background:transparent;border:none;cursor:default}
+.day.today{border-color:var(--pink3);background:#ffe3ef}
+.day.sel{outline:3px solid var(--pink2)}
+.day .ic{display:block;font-size:.9rem;line-height:1.1}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{color:#d9628f}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.item{background:var(--soft);border-radius:16px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item button{margin:0;padding:6px 12px;box-shadow:none}
+label{font-size:.85rem;display:block;margin:6px 0 2px}
+</style>
+
+<style>
+:root{--bg:#0c0814;--panel:#171026;--lav:#d9c8ff;--lav2:#a98bff;--pink:#ff9ad5;--line:#bfa6ff}
+body{background-color:var(--bg);color:var(--lav);font-family:"Courier New",ui-monospace,monospace;
+background-image:radial-gradient(#ffffff55 1px,transparent 1.5px),radial-gradient(#b79cff44 1.5px,transparent 2px),radial-gradient(circle at 80% 0%,#4b2a8a55,transparent 45%),radial-gradient(circle at 0% 100%,#8a2a6a44,transparent 40%);
+background-size:60px 60px,90px 90px,100% 100%,100% 100%;background-position:0 0,30px 40px,0 0,0 0}
+header{background:transparent;box-shadow:none;border-radius:0;padding:18px 16px 8px;text-align:left;max-width:720px;margin:0 auto;position:relative}
+.meta{display:flex;align-items:center;gap:10px;font-size:.7rem;opacity:.9}
+.barcode{width:90px;height:22px;background:repeating-linear-gradient(90deg,var(--lav) 0 2px,transparent 2px 4px,var(--lav) 4px 5px,transparent 5px 8px)}
+.kanji{margin-left:auto;font-size:1.6rem;writing-mode:vertical-rl;color:var(--lav2);text-shadow:0 0 10px #a98bff}
+header h1{margin:0;font-family:Impact,"Arial Black",sans-serif;font-size:2.6rem;line-height:.95;letter-spacing:1px;font-weight:900}
+.t1{color:#fff;text-shadow:0 0 14px #b79cff}
+.t2{color:transparent;-webkit-text-stroke:1.5px var(--lav)}
+.t3{opacity:.5}
+header p{font-size:.78rem;margin:8px 0 0;color:var(--pink);letter-spacing:2px}
+main{padding-top:6px}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 #5a3fa3,0 0 22px #a98bff33;padding:0 14px 16px}
+h2,summary.h2{margin:0 -14px 12px;padding:6px 12px;background:linear-gradient(90deg,#7a5ad8,#c9a8ff);color:#fff;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;border-bottom:2px solid var(--line);position:relative}
+h2::after,summary.h2::after{content:"_ □ ✕";position:absolute;right:10px;top:6px;font-size:.75rem;letter-spacing:3px}
+button,select,textarea,input{background:#0f0a1d;border:2px solid var(--line);border-radius:4px;color:var(--lav);font-family:inherit}
+input[type=date]{color-scheme:dark}
+button{background:var(--lav2);color:#120a24;border:2px solid #fff;box-shadow:3px 3px 0 #5a3fa3;border-radius:4px;text-transform:uppercase;letter-spacing:1px;font-size:.8rem}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 #5a3fa3}
+button.light{background:#2a1f48;color:var(--lav);border-color:var(--line)}
+#yesBtn{background:#8cf0c4;color:#08301f;box-shadow:3px 3px 0 #3c9c78}
+#noBtn{background:#ff9ab8;color:#4a0c24;box-shadow:3px 3px 0 #b04068}
+.card{background:#0f0a1d;border:2px dashed var(--lav2);border-radius:6px;color:#fff;text-shadow:0 0 10px #a98bff;font-family:Impact,"Arial Black",sans-serif;letter-spacing:.5px;font-weight:400;position:relative}
+.dots span{border-radius:2px;width:30px;height:14px;background:#2a1f48;border:2px solid var(--line)}
+.dots span.on{background:repeating-linear-gradient(135deg,var(--pink) 0 6px,#ffd1ee 6px 12px);border-color:#fff;box-shadow:0 0 10px var(--pink)}
+.streak,.small,.msg{color:var(--lav)}
+.day{background:#0f0a1d;border:1.5px solid #5a3fa3;border-radius:4px;color:var(--lav)}
+.day.today{background:#2a1f48;border-color:var(--pink)}
+.day.sel{outline:2px solid var(--pink)}
+.nav b{color:var(--pink);letter-spacing:2px;text-transform:uppercase}
+.item{background:#0f0a1d;border:1px solid #5a3fa3;border-radius:4px}
+label{color:var(--lav2);text-transform:uppercase;letter-spacing:1px;font-size:.72rem}
+.dow{color:var(--lav2)}
+</style>
+<style>
+summary.h2{list-style:none;display:block;cursor:pointer;margin-bottom:0}
+summary.h2::-webkit-details-marker{display:none}
+details[open]>summary.h2{margin-bottom:12px}
+details.box{padding-bottom:0}
+details.box[open]{padding-bottom:16px}
+.done{opacity:.5;text-decoration:line-through}
+input[type=checkbox]{width:22px;height:22px;accent-color:#ff9ad5;flex:none;margin-right:8px;padding:0}
+.item span{flex:1}
+.tag{color:#ff9ad5;font-size:.75rem}
+.bar{height:10px;background:#2a1f48;border:1px solid var(--line);border-radius:2px;margin-top:6px}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(135deg,#ff9ad5 0 6px,#ffd1ee 6px 12px)}
+</style>
+<script>try{var _t=JSON.parse(localStorage.getItem('secretary_settings_v1')).theme;if(_t)document.documentElement.className='th-'+_t}catch(e){}</script>
+<style>
+:root{--bg:#0c0814;--panel:#171026;--lav:#d9c8ff;--lav2:#a98bff;--pink:#ff9ad5;--line:#bfa6ff;--inp:#0f0a1d;--soft:#2a1f48;--sh:#5a3fa3;--btn:#a98bff;--btxt:#120a24;--bbd:#fff;--h2a:#7a5ad8;--h2b:#c9a8ff;--h2t:#fff;--ct:#fff;--glow:#a98bff;--t1c:#fff;--lab:#a98bff;--cs:dark;--rad:6px;--rb:4px;--font:"Courier New",ui-monospace,monospace;
+--bgimg:radial-gradient(#ffffff55 1px,transparent 1.5px),radial-gradient(#b79cff44 1.5px,transparent 2px),radial-gradient(circle at 80% 0%,#4b2a8a55,transparent 45%),radial-gradient(circle at 0% 100%,#8a2a6a44,transparent 40%);--bgsz:60px 60px,90px 90px,100% 100%,100% 100%;--bgpos:0 0,30px 40px,0 0,0 0}
+:root.th-pink{--bg:#fff5f9;--panel:#fff;--lav:#8a4a66;--lav2:#ff8fbb;--pink:#e0558f;--line:#ffb3d1;--inp:#fffafc;--soft:#ffe9f2;--sh:#ffb3d1;--btn:#ff9ec4;--btxt:#fff;--bbd:#fff;--h2a:#ffb3d1;--h2b:#ffd9e8;--h2t:#8a4a66;--ct:#8a4a66;--glow:#ffb3d1;--t1c:#d9628f;--lab:#c4608a;--cs:light;--rad:24px;--rb:16px;--font:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif;
+--bgimg:radial-gradient(#ffe3ef 2.5px,transparent 3px),radial-gradient(#ffeaf3 2px,transparent 2.5px);--bgsz:34px 34px,34px 34px;--bgpos:0 0,17px 17px}
+:root.th-sky{--bg:#f0f8ff;--panel:#fff;--lav:#3d5a80;--lav2:#6fb3f2;--pink:#3b8fe0;--line:#b9dcff;--inp:#f7fbff;--soft:#e3f1ff;--sh:#b9dcff;--btn:#8ec5ff;--btxt:#fff;--bbd:#fff;--h2a:#b9dcff;--h2b:#e3f1ff;--h2t:#3d5a80;--ct:#3d5a80;--glow:#b9dcff;--t1c:#3d86d8;--lab:#3a7cc0;--cs:light;--rad:18px;--rb:12px;--font:"Trebuchet MS",system-ui,sans-serif;
+--bgimg:radial-gradient(#dff0ff 2.5px,transparent 3px),radial-gradient(#eaf5ff 2px,transparent 2.5px);--bgsz:34px 34px,34px 34px;--bgpos:0 0,17px 17px}
+body{background-color:var(--bg);color:var(--lav);font-family:var(--font);background-image:var(--bgimg);background-size:var(--bgsz);background-position:var(--bgpos)}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:var(--rad);overflow:hidden;box-shadow:6px 6px 0 var(--sh),0 0 22px color-mix(in srgb,var(--glow) 25%,transparent)}
+h2,summary.h2{background:linear-gradient(90deg,var(--h2a),var(--h2b));color:var(--h2t);border-bottom:2px solid var(--line)}
+button,select,textarea,input{background:var(--inp);border:2px solid var(--line);color:var(--lav);border-radius:var(--rb);font-family:inherit}
+input[type=checkbox]{accent-color:var(--pink)}
+input[type=date]{color-scheme:var(--cs)}
+button{background:var(--btn);color:var(--btxt);border:2px solid var(--bbd);box-shadow:3px 3px 0 var(--sh)}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button.light{background:var(--soft);color:var(--lav);border-color:var(--line)}
+.card{background:var(--inp);border:2px dashed var(--lav2);color:var(--ct);text-shadow:0 0 10px color-mix(in srgb,var(--glow) 60%,transparent);border-radius:var(--rad)}
+.dots span{background:var(--soft);border:2px solid var(--line)}
+.dots span.on{border-color:var(--bbd)}
+.day{background:var(--inp);border:1.5px solid var(--sh);color:var(--lav);border-radius:var(--rb)}
+.day.empty{background:transparent;border:none}
+.day.today{background:var(--soft);border-color:var(--pink)}
+.day.sel{outline:2px solid var(--pink)}
+.item{background:var(--inp);border:1px solid var(--sh);border-radius:var(--rb)}
+.bar{background:var(--soft);border:1px solid var(--line);border-radius:var(--rb);overflow:hidden}
+label,.dow{color:var(--lab)}
+.nav b,header p,.tag{color:var(--pink)}
+.streak,.small,.msg{color:var(--lav)}
+.t1{color:var(--t1c);text-shadow:0 0 14px color-mix(in srgb,var(--glow) 70%,transparent)}
+.t2{-webkit-text-stroke:1.5px var(--lav2)}
+.kanji{color:var(--lav2);text-shadow:0 0 10px color-mix(in srgb,var(--glow) 70%,transparent)}
+.barcode{background:repeating-linear-gradient(90deg,var(--lav) 0 2px,transparent 2px 4px,var(--lav) 4px 5px,transparent 5px 8px)}
+.bowtop{display:none;width:84px;margin:0 0 -4px}
+:root.th-pink .bowtop{display:block}
+:root.th-pink .barcode,:root.th-pink .kanji{opacity:.6}
+</style>
+</head>
+<body>
+<body>
+<header>
+<div class="bowtop"><svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" style="width:100%"><path d="M60 35 C40 5 6 8 8 35 C6 62 40 65 60 35Z" fill="#ffb3d1" stroke="#ff8fbb" stroke-width="3" stroke-linejoin="round"/><path d="M60 35 C80 5 114 8 112 35 C114 62 80 65 60 35Z" fill="#ffb3d1" stroke="#ff8fbb" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="35" r="11" fill="#ff8fbb" stroke="#ff74a8" stroke-width="3"/><circle cx="57" cy="32" r="3" fill="#ffd9e8"/></svg></div>
+<div class="meta"><span class="barcode"></span><span>(49.8175 N, 15.4730 E) KB</span><span class="kanji">勉強</span></div>
+<h1 class="t1">SECRETARY</h1><h1 class="t2">SECRETARY</h1><h1 class="t2 t3">SECRETARY</h1>
+<p>✦ study buddy ✦ 学習 ✦ 2026 ✦</p>
+</header>
+<main>
+
+<details class="box" open data-k="today"><summary class="h2">🌙 Dnes</summary>
+<div id="todayBox"></div>
+</details>
+
+<details class="box" data-k="test"><summary class="h2">🎀 Nový test</summary>
+<div class="row">
+<div><label>Předmět</label><input type="text" id="tSubj" placeholder="např. Biologie"></div>
+<div><label>Datum testu</label><input type="date" id="tDate"></div>
+</div>
+<div class="row">
+<div><label>Jak moc se potřebuju učit</label>
+<select id="tLevel"><option value="1">Trochu</option><option value="2" selected>Středně</option><option value="3">Hodně</option></select></div>
+<div><label>Kolik dní před testem</label><input type="number" id="tDays" min="1" max="60" value="4"></div>
+<div><label>Minut denně</label><input type="number" id="tMin" min="5" max="240" step="5" value="20"></div>
+</div>
+<label>Sada kartiček (volitelné)</label><select id="tDeck"></select>
+<p><button id="tAdd">Přidat test</button></p>
+<div class="msg" id="tMsg"></div>
+</details>
+
+<details class="box" data-k="proj"><summary class="h2">📋 Projekt nebo prezentace</summary>
+<p class="small">Napiš, co je potřeba udělat, jeden krok na řádek. Volitelně za středník minuty, třeba: <b>najít obrázky;30</b>. Kroky se rozdělí do dnů až do termínu.</p>
+<div class="row">
+<div><label>Název</label><input type="text" id="pTitle" placeholder="Prezentace o Africe"></div>
+<div><label>Předmět</label><input type="text" id="pSubj" placeholder="Zeměpis"></div>
+<div><label>Termín</label><input type="date" id="pDue"></div>
+</div>
+<label>Kroky</label>
+<textarea id="pSteps" placeholder="najít informace;40&#10;napsat osnovu;20&#10;udělat slidy;60&#10;nacvičit přednes;30"></textarea>
+<p><button id="pAdd">Rozdělit do dnů</button></p>
+<div class="msg" id="pMsg"></div>
+<div id="projList"></div>
+</details>
+
+<details class="box" data-k="hw"><summary class="h2">📆 Domácí úkol</summary>
+<div class="row">
+<div><label>Předmět</label><input type="text" id="hSubj" placeholder="Matematika"></div>
+<div><label>Na kdy</label><input type="date" id="hDue"></div>
+</div>
+<label>Co je potřeba</label><input type="text" id="hText" placeholder="cvičení 5 a 6">
+<p><button id="hAdd">Přidat úkol</button></p>
+<div class="msg" id="hMsg"></div>
+</details>
+
+<details class="box" open data-k="cal"><summary class="h2">💎 Kalendář</summary>
+<div class="nav"><button class="light" id="prevM">‹</button><b id="monthTitle"></b><button class="light" id="nextM">›</button></div>
+<div class="grid" id="dows"></div>
+<div class="grid" id="cal"></div>
+<div id="dayInfo" class="msg"></div>
+<p class="small">🎀 test · ⭐ procvičování · 📋 projekt · 📆 úkol</p>
+<button id="icsBtn">Stáhnout do kalendáře (.ics)</button>
+<div class="small">Soubor otevři v tabletu a přidej do Google Kalendáře.</div>
+</details>
+
+<details class="box" data-k="cards"><summary class="h2">🪩 Přidat kartičky</summary>
+<p class="small">Z NotebookLM: otevři kartičky, klikni na Download a vyber stažený CSV. Nebo vlož text ve tvaru: otázka;odpověď (každá karta na novém řádku).</p>
+<input type="text" id="deckName" placeholder="Název sady (např. Biologie)">
+<p><input type="file" id="file" accept=".csv,.txt,.tsv"></p>
+<textarea id="paste" placeholder="otázka;odpověď"></textarea>
+<p><button id="addBtn">Přidat kartičky</button></p>
+<div class="msg" id="importMsg"></div>
+</details>
+
+<details class="box" open data-k="quiz"><summary class="h2">🪐 Procvičování</summary>
+<select id="deckSel"></select>
+<button id="startBtn">Začít</button>
+<button class="light" id="delBtn">Smazat sadu</button>
+<div class="small" id="dueTxt"></div>
+<div class="small" id="mastTxt"></div><div class="bar"><i id="mastBar" style="width:0"></i></div>
+<div class="streak" id="streakTxt"></div>
+<div class="dots" id="dots"></div>
+<div class="card" id="cardView">Vyber sadu a klikni na Začít.</div>
+<div id="actions">
+<button id="showBtn" disabled>Odhalit</button>
+<button id="yesBtn" disabled>Vím</button>
+<button id="noBtn" disabled>Nevím</button>
+</div>
+<div class="msg" id="quizMsg"></div>
+</details>
+
+<details class="box" data-k="set"><summary class="h2">✨ Nastavení a záloha</summary>
+<div class="row">
+<div><label>Kolik správných v řadě</label><input type="number" id="sGoal" min="1" max="50"></div>
+<div><label>Hodina upozornění v kalendáři</label><input type="number" id="sHour" min="0" max="23"></div>
+<div><label>Vzhled</label><select id="sTheme"><option value="dark">Noc (tmavý)</option><option value="pink">Pudr (růžový s mašlí)</option><option value="sky">Obloha (modrý)</option></select></div>
+</div>
+<p><button id="sSave">Uložit nastavení</button></p>
+<div class="small" id="storeInfo"></div>
+<p class="small">Data jsou uložená jen v tomto prohlížeči na tomto zařízení. Smazání dat stránky je smaže také, proto si občas stáhni zálohu.</p>
+<button id="bkBtn">Stáhnout zálohu</button>
+<label>Obnovit ze zálohy</label><input type="file" id="bkFile" accept=".json">
+<div class="msg" id="sMsg"></div>
+</details>
+
+</main>
+<script>
+const KEY='secretary_decks_v1',TKEY='secretary_tests_v1',PKEY='secretary_projects_v1',HKEY='secretary_hw_v1',SKEY='secretary_settings_v1';
+const INTERVALS=[0,1,2,4,8,16];
+const LEV={1:{days:2,min:15},2:{days:4,min:20},3:{days:7,min:30}};
+const MONTHS=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>new Date(s+'T00:00:00');
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return fmt(d)};
+const today=()=>fmt(new Date());
+const diff=(a,b)=>Math.round((pd(a)-pd(b))/86400000);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let decks=load(KEY,{}),tests=load(TKEY,[]),projects=load(PKEY,[]),hw=load(HKEY,[]);
+let settings=Object.assign({goal:5,hour:17,theme:'dark',open:{}},load(SKEY,{}));
+let queue=[],cur=null,streak=0,view=new Date(),selDay=today();
+view.setDate(1);
+Object.values(decks).forEach(a=>a.forEach(c=>{if(c.box==null)c.box=0;if(!c.due)c.due=today()}));
+const OLD={1:[3,1],2:[5,3,2,1],3:[7,6,5,4,3,2,1]};
+const offsOf=t=>t.offs||OLD[t.level]||[1];
+const minOf=t=>t.min||LEV[t.level].min;
+const GOAL=()=>settings.goal;
+function saveAll(){
+  localStorage.setItem(KEY,JSON.stringify(decks));localStorage.setItem(TKEY,JSON.stringify(tests));
+  localStorage.setItem(PKEY,JSON.stringify(projects));localStorage.setItem(HKEY,JSON.stringify(hw));
+  localStorage.setItem(SKEY,JSON.stringify(settings));
+}
+
+function parseRows(text){
+  text=text.replace(/^\uFEFF/,'');
+  const first=text.split(/\r?\n/)[0]||'';
+  const d=['\t',';',','].find(c=>first.includes(c))||';';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch=='"'){ if(text[i+1]=='"'){f+='"';i++} else q=false } else f+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==d){row.push(f);f=''}
+    else if(ch=='\n'||ch=='\r'){ if(ch=='\r'&&text[i+1]=='\n')i++; row.push(f);f=''; if(row.some(x=>x.trim()))rows.push(row); row=[] }
+    else f+=ch;
+  }
+  row.push(f); if(row.some(x=>x.trim()))rows.push(row);
+  let cards=rows.filter(r=>r.length>=2).map(r=>({q:r[0].trim(),a:r[1].trim(),box:0,due:today()})).filter(c=>c.q&&c.a);
+  if(cards.length&&/^(front|question|otazka|otázka|přední)/i.test(cards[0].q))cards.shift();
+  return cards;
+}
+
+function deckOptions(sel,withNone){
+  const names=Object.keys(decks),keep=sel.value;
+  sel.innerHTML=(withNone?'<option value="">Žádná</option>':'')+(names.length||withNone?names.map(n=>`<option value="${esc(n)}">${esc(n)} (${decks[n].length}) · ${pct(n)} %</option>`).join(''):'<option value="">Zatím žádná sada</option>');
+  if(keep&&names.includes(keep))sel.value=keep;
+}
+const dueCount=n=>decks[n]?decks[n].filter(c=>c.due<=today()).length:0;
+function pct(n){const c=decks[n]||[];return c.length?Math.round(100*c.filter(x=>(x.box||0)>=3).length/c.length):0}
+function updDue(){
+  const n=$('deckSel').value;
+  if(n&&decks[n]){
+    $('dueTxt').textContent=`K opakování dnes: ${dueCount(n)} z ${decks[n].length}`;
+    $('mastTxt').textContent=`Umím: ${pct(n)} % (karta se počítá, když ji umíš na odstup 4 dny a víc)`;
+    $('mastBar').style.width=pct(n)+'%';
+  }else{$('dueTxt').textContent='';$('mastTxt').textContent='';$('mastBar').style.width='0'}
+  const opt=$('deckSel').querySelector('option:checked');if(opt&&n)opt.textContent=`${n} (${decks[n].length}) · ${pct(n)} %`;
+}
+function refresh(){deckOptions($('deckSel'),false);deckOptions($('tDeck'),true);updDue();renderAll()}
+
+function allEvents(){
+  const m={},push=(d,o)=>(m[d]=m[d]||[]).push(o);
+  tests.forEach(t=>{
+    push(t.date,{type:'test',t});
+    offsOf(t).forEach(o=>push(addDays(t.date,-o),{type:'practice',t,min:minOf(t),left:o}));
+  });
+  projects.forEach(pr=>pr.steps.forEach((s,i)=>push(s.date,{type:'proj',pr,s,i})));
+  hw.forEach(h=>push(h.due,{type:'hw',h}));
+  return m;
+}
+const ICON={test:'🎀',practice:'⭐',proj:'📋',hw:'📆'};
+function evHTML(x,withDel){
+  if(x.type=='test')return `<div class="item"><span>🎀 Test: ${esc(x.t.subject)}</span>${withDel?`<button data-dt="${x.t.id}">Smazat</button>`:''}</div>`;
+  if(x.type=='practice')return `<div class="item"><span>⭐ Procvičit ${esc(x.t.subject)} (${x.min} min)</span></div>`;
+  if(x.type=='proj')return `<div class="item"><input type="checkbox" data-ps="${x.pr.id}:${x.i}" ${x.s.done?'checked':''}><span class="${x.s.done?'done':''}">📋 ${esc(x.pr.title)}: ${esc(x.s.t)} (${x.s.min} min)</span></div>`;
+  return `<div class="item"><input type="checkbox" data-hd="${x.h.id}" ${x.h.done?'checked':''}><span class="${x.h.done?'done':''}">📆 ${esc(x.h.subject)}: ${esc(x.h.text)}</span>${withDel?`<button data-dh="${x.h.id}">Smazat</button>`:''}</div>`;
+}
+function bind(root){
+  root.querySelectorAll('[data-ps]').forEach(c=>c.onchange=()=>{const [id,i]=c.dataset.ps.split(':');const pr=projects.find(p=>p.id==id);if(pr){pr.steps[+i].done=c.checked;saveAll();renderAll()}});
+  root.querySelectorAll('[data-hd]').forEach(c=>c.onchange=()=>{const h=hw.find(x=>x.id==c.dataset.hd);if(h){h.done=c.checked;saveAll();renderAll()}});
+  root.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{if(confirm('Smazat test?')){tests=tests.filter(t=>t.id!=b.dataset.dt);saveAll();renderAll()}});
+  root.querySelectorAll('[data-dh]').forEach(b=>b.onclick=()=>{if(confirm('Smazat úkol?')){hw=hw.filter(t=>t.id!=b.dataset.dh);saveAll();renderAll()}});
+  root.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{if(confirm('Smazat projekt?')){projects=projects.filter(t=>t.id!=b.dataset.dp);saveAll();renderAll()}});
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('deckSel').value=b.dataset.go;updDue();startQuiz();$('cardView').scrollIntoView({behavior:'smooth'})});
+}
+function renderCal(){
+  const ev=allEvents();
+  $('dows').innerHTML=['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<div class="dow">${x}</div>`).join('');
+  const y=view.getFullYear(),mo=view.getMonth();
+  $('monthTitle').textContent=MONTHS[mo]+' '+y;
+  const lead=(new Date(y,mo,1).getDay()+6)%7,dim=new Date(y,mo+1,0).getDate();
+  let h='';
+  for(let i=0;i<lead;i++)h+='<div class="day empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=y+'-'+pad(mo+1)+'-'+pad(d),e=ev[ds]||[];
+    const icons=['test','practice','proj','hw'].filter(t=>e.some(x=>x.type==t)).map(t=>ICON[t]).join('');
+    h+=`<button class="day${ds==today()?' today':''}${ds==selDay?' sel':''}" data-d="${ds}">${d}<span class="ic">${icons}</span></button>`;
+  }
+  $('cal').innerHTML=h;
+  $('cal').querySelectorAll('.day[data-d]').forEach(b=>b.onclick=()=>{selDay=b.dataset.d;renderCal();renderDay()});
+}
+function renderDay(){
+  const e=allEvents()[selDay]||[];
+  $('dayInfo').innerHTML=`<b>${pd(selDay).getDate()}. ${pd(selDay).getMonth()+1}.</b><br>`+(e.length?e.map(x=>evHTML(x,true)).join(''):'Nic naplánováno.');
+  bind($('dayInfo'));
+}
+function renderToday(){
+  const t0=today(),ev=allEvents()[t0]||[],t1=addDays(t0,1);
+  let h='';
+  ev.filter(x=>x.type=='test').forEach(x=>h+=`<div class="item">🎀 Dnes máš test: ${esc(x.t.subject)}. Držím palce!</div>`);
+  ev.filter(x=>x.type=='practice').forEach(x=>{
+    const dk=x.t.deck&&decks[x.t.deck];
+    h+=`<div class="item"><span>⭐ ${esc(x.t.subject)}, ${x.min} min (test za ${x.left} ${x.left==1?'den':x.left<5?'dny':'dní'})${dk?` · k opakování ${dueCount(x.t.deck)} karet · umím ${pct(x.t.deck)} %`:''}</span>${dk?`<button data-go="${esc(x.t.deck)}">Procvičit</button>`:''}</div>`;
+  });
+  const overdueP=[];projects.forEach(pr=>pr.steps.forEach((s,i)=>{if(!s.done&&s.date<t0)overdueP.push({type:'proj',pr,s,i})}));
+  [...overdueP,...ev.filter(x=>x.type=='proj')].forEach(x=>h+=evHTML(x).replace('</span></div>',(x.s.date<t0?' <i class="tag">(zpožděno)</i>':'')+'</span></div>'));
+  hw.filter(x=>!x.done&&x.due<=t1).forEach(x=>h+=evHTML({type:'hw',h:x}).replace('</span></div>',` <i class="tag">${x.due<t0?'(po termínu)':x.due==t0?'(dnes)':'(zítra)'}</i></span></div>`));
+  if(!h){const up=tests.filter(t=>t.date>=t0).sort((a,b)=>a.date<b.date?-1:1);
+    h=up.length?`<div class="item">Dnes volno. Nejbližší test: ${esc(up[0].subject)} za ${diff(up[0].date,t0)} dní.</div>`:'<div class="item">Zatím nic naplánováno. ✨</div>'}
+  $('todayBox').innerHTML=h;bind($('todayBox'));
+}
+function renderProj(){
+  $('projList').innerHTML=projects.map(pr=>{const d=pr.steps.filter(s=>s.done).length,n=pr.steps.length;
+    return `<div class="item"><span><b>${esc(pr.title)}</b> (${esc(pr.subj||'')}) do ${pd(pr.due).getDate()}. ${pd(pr.due).getMonth()+1}.<br>${d}/${n} hotovo<div class="bar"><i style="width:${n?100*d/n:0}%"></i></div></span><button data-dp="${pr.id}">Smazat</button></div>`}).join('');
+  bind($('projList'));
+}
+function renderAll(){renderToday();renderCal();renderDay();renderProj()}
+
+$('prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+$('nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+$('tLevel').onchange=()=>{const l=LEV[$('tLevel').value];$('tDays').value=l.days;$('tMin').value=l.min};
+$('tAdd').onclick=()=>{
+  const s=$('tSubj').value.trim(),d=$('tDate').value;
+  const nd=Math.max(1,Math.min(60,+$('tDays').value||1)),mn=Math.max(5,Math.min(240,+$('tMin').value||20));
+  if(!s||!d){$('tMsg').textContent='Napiš předmět a datum.';return}
+  if(d<today()){$('tMsg').textContent='Ten den už byl.';return}
+  tests.push({id:Date.now(),subject:s,date:d,level:+$('tLevel').value,offs:Array.from({length:nd},(_,i)=>nd-i),min:mn,deck:$('tDeck').value});
+  saveAll();$('tSubj').value='';$('tMsg').textContent=`Test přidán: ${nd} dní po ${mn} min. 🎀`;
+  selDay=d;view=pd(d);view.setDate(1);renderAll();
+};
+$('pAdd').onclick=()=>{
+  const title=$('pTitle').value.trim(),due=$('pDue').value,t0=today();
+  const steps=$('pSteps').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const k=l.lastIndexOf(';');let t=l,m=30;
+    if(k>0&&/^\d+$/.test(l.slice(k+1).trim())){t=l.slice(0,k).trim();m=+l.slice(k+1)}
+    return {t,min:m,done:false}});
+  if(!title||!due||!steps.length){$('pMsg').textContent='Vyplň název, termín a alespoň jeden krok.';return}
+  if(due<t0){$('pMsg').textContent='Termín už byl.';return}
+  const D=due>t0?diff(due,t0):1,total=steps.reduce((a,s)=>a+s.min,0);let cum=0;
+  steps.forEach(s=>{const idx=Math.min(D-1,Math.floor((cum+s.min/2)/total*D));s.date=addDays(t0,idx);cum+=s.min});
+  projects.push({id:Date.now(),title,subj:$('pSubj').value.trim(),due,steps});
+  saveAll();$('pTitle').value='';$('pSteps').value='';
+  $('pMsg').textContent=`Rozděleno do ${new Set(steps.map(s=>s.date)).size} dní. 📋`;
+  selDay=steps[0].date;view=pd(selDay);view.setDate(1);renderAll();
+};
+$('hAdd').onclick=()=>{
+  const s=$('hSubj').value.trim(),t=$('hText').value.trim(),d=$('hDue').value;
+  if(!s||!d){$('hMsg').textContent='Napiš předmět a datum.';return}
+  hw.push({id:Date.now(),subject:s,text:t||'úkol',due:d,done:false});
+  saveAll();$('hSubj').value='';$('hText').value='';$('hMsg').textContent='Úkol přidán. 📆';
+  selDay=d;view=pd(d);view.setDate(1);renderAll();
+};
+
+const icsEsc=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+$('icsBtn').onclick=()=>{
+  const t0=today(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Secretary//CZ//'];
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ymd=s=>s.replace(/-/g,''),H=settings.hour;let n=0;
+  const timed=(uid,sum,d,min)=>{const e=H*60+min;L.push('BEGIN:VEVENT',`UID:${uid}@secretary`,`DTSTAMP:${stamp}`,`DTSTART:${ymd(d)}T${pad(H)}0000`,`DTEND:${ymd(d)}T${pad(Math.floor(e/60)%24)}${pad(e%60)}00`,`SUMMARY:${icsEsc(sum)}`,'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(sum)}`,'END:VALARM','END:VEVENT');n++};
+  const allday=(uid,sum,d)=>{L.push('BEGIN:VEVENT',`UID:${uid}@secretary`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(addDays(d,1))}`,`SUMMARY:${icsEsc(sum)}`,'BEGIN:VALARM','TRIGGER:-PT15H','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(sum)}`,'END:VALARM','END:VEVENT');n++};
+  tests.forEach(t=>{
+    if(t.date>=t0)allday('test-'+t.id,'Test: '+t.subject,t.date);
+    offsOf(t).forEach(o=>{const d=addDays(t.date,-o);if(d>=t0)timed(`pr-${t.id}-${o}`,'Procvičovat: '+t.subject,d,minOf(t))});
+  });
+  projects.forEach(pr=>pr.steps.forEach((s,i)=>{if(!s.done&&s.date>=t0)timed(`st-${pr.id}-${i}`,`${pr.title}: ${s.t}`,s.date,s.min)}));
+  hw.forEach(h=>{if(!h.done&&h.due>=t0)allday('hw-'+h.id,`Úkol ${h.subject}: ${h.text}`,h.due)});
+  L.push('END:VCALENDAR');
+  if(!n){alert('Nejdřív něco naplánuj.');return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));
+  a.download='secretary.ics';document.body.appendChild(a);a.click();a.remove();
+};
+
+function dots(){
+  $('dots').innerHTML=Array.from({length:GOAL()},(_,i)=>`<span class="${i<streak?'on':''}"></span>`).join('');
+  $('streakTxt').textContent=`Správně v řadě: ${streak} / ${GOAL()}`;
+}
+async function readFile(f){
+  const buf=await f.arrayBuffer();
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}
+  catch(e){return new TextDecoder('windows-1250').decode(buf)}
+}
+$('addBtn').onclick=async()=>{
+  let text=$('paste').value;const f=$('file').files[0];
+  if(f)text=await readFile(f);
+  const cards=parseRows(text);
+  if(!cards.length){$('importMsg').textContent='Nenašla jsem žádné kartičky. Zkontroluj formát: otázka;odpověď';return}
+  const name=$('deckName').value.trim()||(f?f.name.replace(/\.[^.]+$/,''):'Moje kartičky');
+  decks[name]=(decks[name]||[]).concat(cards);
+  saveAll();refresh();$('deckSel').value=name;updDue();
+  $('importMsg').textContent=`Přidáno ${cards.length} kartiček do sady „${name}“. ✨`;
+  $('paste').value='';$('file').value='';
+};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function next(){
+  const cards=decks[$('deckSel').value];
+  if(!queue.length){const due=cards.filter(c=>c.due<=today());queue=shuffle((due.length?due:cards).slice())}
+  cur=queue.pop();$('cardView').textContent=cur.q;
+  $('showBtn').disabled=false;$('yesBtn').disabled=true;$('noBtn').disabled=true;
+}
+function startQuiz(){
+  const n=$('deckSel').value;
+  const bx=$('deckSel').closest('details');if(bx)bx.open=true;
+  if(!n||!decks[n]||!decks[n].length){$('quizMsg').textContent='Nejdřív přidej kartičky.';return}
+  streak=0;queue=[];dots();
+  $('quizMsg').textContent=dueCount(n)?'':'Dnes je vše splněno, procvičuju všechny karty navíc.';
+  next();
+}
+$('startBtn').onclick=startQuiz;
+$('deckSel').onchange=updDue;
+$('showBtn').onclick=()=>{$('cardView').textContent=cur.a;$('showBtn').disabled=true;$('yesBtn').disabled=false;$('noBtn').disabled=false};
+function answer(ok){
+  if(ok){cur.box=Math.min((cur.box||0)+1,INTERVALS.length-1);cur.due=addDays(today(),INTERVALS[cur.box]);streak++;$('quizMsg').textContent='Správně! ✨'}
+  else{cur.box=0;cur.due=today();queue.unshift(cur);streak=0;$('quizMsg').textContent='Nevadí, tahle karta se ještě vrátí.'}
+  saveAll();dots();updDue();renderToday();
+  if(streak>=GOAL()){
+    $('cardView').textContent=`🪩 Hotovo! ${GOAL()} správně v řadě!`;$('quizMsg').textContent='Skvělá práce.';
+    $('showBtn').disabled=true;$('yesBtn').disabled=true;$('noBtn').disabled=true;return;
+  }
+  next();
+}
+$('yesBtn').onclick=()=>answer(true);
+$('noBtn').onclick=()=>answer(false);
+$('delBtn').onclick=()=>{const n=$('deckSel').value;if(n&&confirm(`Smazat sadu „${n}“?`)){delete decks[n];saveAll();refresh()}};
+
+function applyTheme(t){
+  t=['dark','pink','sky'].includes(t)?t:'dark';
+  document.documentElement.className='th-'+t;
+  const m=document.querySelector('meta[name=theme-color]');
+  if(m)m.content={dark:'#0c0814',pink:'#fff5f9',sky:'#f0f8ff'}[t];
+}
+function initSettings(){$('sGoal').value=settings.goal;$('sHour').value=settings.hour;$('sTheme').value=settings.theme||'dark';applyTheme(settings.theme)}
+$('sTheme').onchange=()=>{settings.theme=$('sTheme').value;applyTheme(settings.theme);saveAll()};
+$('sSave').onclick=()=>{
+  settings.goal=Math.max(1,Math.min(50,+$('sGoal').value||5));
+  settings.hour=Math.max(0,Math.min(23,+$('sHour').value||17));
+  settings.theme=$('sTheme').value;
+  saveAll();streak=0;dots();$('sMsg').textContent='Uloženo. ✨';
+};
+$('bkBtn').onclick=()=>{
+  const data={decks,tests,projects,hw,settings,saved:new Date().toISOString()};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='secretary-zaloha-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+};
+$('bkFile').onchange=async()=>{
+  const f=$('bkFile').files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||typeof d!='object'||!('decks' in d||'tests' in d))throw 0;
+    if(!confirm('Nahradit současná data zálohou?')){$('bkFile').value='';return}
+    decks=d.decks||{};tests=d.tests||[];projects=d.projects||[];hw=d.hw||[];settings=Object.assign({goal:5,hour:17},d.settings||{});
+    saveAll();document.querySelectorAll('details.box[data-k]').forEach(d=>{
+  const k=d.dataset.k;
+  if(settings.open&&k in settings.open)d.open=settings.open[k];
+  d.addEventListener('toggle',()=>{settings.open=settings.open||{};settings.open[k]=d.open;saveAll()});
+});
+initSettings();refresh();dots();$('sMsg').textContent='Záloha obnovena. ✨';
+  }catch(e){$('sMsg').textContent='Tenhle soubor není záloha ze Secretary.'}
+  $('bkFile').value='';
+};
+if(navigator.storage&&navigator.storage.persist){
+  navigator.storage.persist().then(()=>navigator.storage.persisted()).then(ok=>{$('storeInfo').textContent=ok?'Úložiště: chráněné proti automatickému mazání.':'Úložiště: běžné (prohlížeč ho může při nedostatku místa smazat).'}).catch(()=>{});
+}
+initSettings();refresh();dots();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
