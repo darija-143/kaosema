@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0814">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Secretary</title>
+<style>
+:root{--bg:#fff5f9;--card:#ffffff;--pink:#ffd9e8;--pink2:#ffb3d1;--pink3:#ff8fbb;--text:#8a4a66;--soft:#fff0f6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif;color:var(--text);min-height:100vh;
+background-color:var(--bg);
+background-image:radial-gradient(#ffe3ef 2.5px,transparent 3px),radial-gradient(#ffeaf3 2px,transparent 2.5px);
+background-size:34px 34px,34px 34px;background-position:0 0,17px 17px}
+header{background:linear-gradient(180deg,#ffe0ee,#ffcfe3);padding:12px 18px 16px;text-align:center;border-bottom-left-radius:34px;border-bottom-right-radius:34px;box-shadow:0 6px 16px #ffb3d144}
+.bow{width:84px;height:auto;display:block;margin:0 auto -2px}
+header h1{margin:0;font-size:1.6rem;letter-spacing:.5px;color:#d9628f}
+header p{margin:2px 0 0;font-size:.9rem;opacity:.85}
+main{max-width:720px;margin:0 auto;padding:18px 14px 40px}
+.box{background:var(--card);border-radius:28px;padding:18px;margin-bottom:18px;border:3px solid var(--pink);box-shadow:0 6px 0 var(--pink),0 10px 18px #ffb3d133;position:relative}
+h2{margin:0 0 10px;font-size:1.15rem;color:#d9628f}
+button,select,textarea,input{font:inherit;border-radius:18px;border:2.5px solid var(--pink);padding:10px 16px;color:var(--text);background:#fffafc}
+button{background:var(--pink2);color:#fff;border:none;font-weight:700;cursor:pointer;margin:5px 5px 5px 0;box-shadow:0 4px 0 var(--pink3);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink3)}
+button.light{background:var(--pink);color:var(--text);box-shadow:0 4px 0 var(--pink2)}
+button:disabled{opacity:.45}
+textarea{width:100%;min-height:110px}
+input[type=text]{width:100%}
+select{max-width:100%}
+.card{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.35rem;padding:22px;background:var(--soft);border:3.5px dashed var(--pink2);border-radius:26px;margin:12px 0;white-space:pre-wrap}
+.streak{font-size:1.05rem;margin:8px 0 4px}
+.dots span{display:inline-block;width:26px;height:26px;margin-right:6px;background:#ffe3ef;border-radius:50%;border:2px solid var(--pink)}
+.dots span.on{background:var(--pink3);border-color:var(--pink3);box-shadow:0 0 0 3px #ffd9e8}
+.msg{margin-top:8px;font-size:.95rem}
+.small{font-size:.85rem;opacity:.85}
+#yesBtn{background:#a8e6c1;box-shadow:0 4px 0 #7fcf97;color:#2d6a47}
+#noBtn{background:#ffc4c4;box-shadow:0 4px 0 #f59a9a;color:#8a3a3a}
+
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:.78rem;opacity:.7}
+.day{min-height:54px;border-radius:14px;background:#fff7fb;border:2px solid var(--pink);padding:3px;font-size:.8rem;cursor:pointer;text-align:center;color:var(--text);box-shadow:none;margin:0;font-weight:500}
+.day:active{transform:none;box-shadow:none}
+.day.empty{background:transparent;border:none;cursor:default}
+.day.today{border-color:var(--pink3);background:#ffe3ef}
+.day.sel{outline:3px solid var(--pink2)}
+.day .ic{display:block;font-size:.9rem;line-height:1.1}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{color:#d9628f}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.item{background:var(--soft);border-radius:16px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item button{margin:0;padding:6px 12px;box-shadow:none}
+label{font-size:.85rem;display:block;margin:6px 0 2px}
+</style>
+
+<style>
+:root{--bg:#0c0814;--panel:#171026;--lav:#d9c8ff;--lav2:#a98bff;--pink:#ff9ad5;--line:#bfa6ff}
+body{background-color:var(--bg);color:var(--lav);font-family:"Courier New",ui-monospace,monospace;
+background-image:radial-gradient(#ffffff55 1px,transparent 1.5px),radial-gradient(#b79cff44 1.5px,transparent 2px),radial-gradient(circle at 80% 0%,#4b2a8a55,transparent 45%),radial-gradient(circle at 0% 100%,#8a2a6a44,transparent 40%);
+background-size:60px 60px,90px 90px,100% 100%,100% 100%;background-position:0 0,30px 40px,0 0,0 0}
+header{background:transparent;box-shadow:none;border-radius:0;padding:18px 16px 8px;text-align:left;max-width:720px;margin:0 auto;position:relative}
+.meta{display:flex;align-items:center;gap:10px;font-size:.7rem;opacity:.9}
+.barcode{width:90px;height:22px;background:repeating-linear-gradient(90deg,var(--lav) 0 2px,transparent 2px 4px,var(--lav) 4px 5px,transparent 5px 8px)}
+.kanji{margin-left:auto;font-size:1.6rem;writing-mode:vertical-rl;color:var(--lav2);text-shadow:0 0 10px #a98bff}
+header h1{margin:0;font-family:Impact,"Arial Black",sans-serif;font-size:2.6rem;line-height:.95;letter-spacing:1px;font-weight:900}
+.t1{color:#fff;text-shadow:0 0 14px #b79cff}
+.t2{color:transparent;-webkit-text-stroke:1.5px var(--lav)}
+.t3{opacity:.5}
+header p{font-size:.78rem;margin:8px 0 0;color:var(--pink);letter-spacing:2px}
+main{padding-top:6px}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 #5a3fa3,0 0 22px #a98bff33;padding:0 14px 16px}
+h2{margin:0 -14px 12px;padding:6px 12px;background:linear-gradient(90deg,#7a5ad8,#c9a8ff);color:#fff;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;border-bottom:2px solid var(--line);position:relative}
+h2::after{content:"_ □ ✕";position:absolute;right:10px;top:6px;font-size:.75rem;letter-spacing:3px}
+button,select,textarea,input{background:#0f0a1d;border:2px solid var(--line);border-radius:4px;color:var(--lav);font-family:inherit}
+input[type=date]{color-scheme:dark}
+button{background:var(--lav2);color:#120a24;border:2px solid #fff;box-shadow:3px 3px 0 #5a3fa3;border-radius:4px;text-transform:uppercase;letter-spacing:1px;font-size:.8rem}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 #5a3fa3}
+button.light{background:#2a1f48;color:var(--lav);border-color:var(--line)}
+#yesBtn{background:#8cf0c4;color:#08301f;box-shadow:3px 3px 0 #3c9c78}
+#noBtn{background:#ff9ab8;color:#4a0c24;box-shadow:3px 3px 0 #b04068}
+.card{background:#0f0a1d;border:2px dashed var(--lav2);border-radius:6px;color:#fff;text-shadow:0 0 10px #a98bff;font-family:Impact,"Arial Black",sans-serif;letter-spacing:.5px;font-weight:400;position:relative}
+.dots span{border-radius:2px;width:30px;height:14px;background:#2a1f48;border:2px solid var(--line)}
+.dots span.on{background:repeating-linear-gradient(135deg,var(--pink) 0 6px,#ffd1ee 6px 12px);border-color:#fff;box-shadow:0 0 10px var(--pink)}
+.streak,.small,.msg{color:var(--lav)}
+.day{background:#0f0a1d;border:1.5px solid #5a3fa3;border-radius:4px;color:var(--lav)}
+.day.today{background:#2a1f48;border-color:var(--pink)}
+.day.sel{outline:2px solid var(--pink)}
+.nav b{color:var(--pink);letter-spacing:2px;text-transform:uppercase}
+.item{background:#0f0a1d;border:1px solid #5a3fa3;border-radius:4px}
+label{color:var(--lav2);text-transform:uppercase;letter-spacing:1px;font-size:.72rem}
+.dow{color:var(--lav2)}
+</style>
+</head>
+<body>
+<header>
+<div class="meta"><span class="barcode"></span><span>(49.8175 N, 15.4730 E) KB</span><span class="kanji">勉強</span></div>
+<h1 class="t1">SECRETARY</h1><h1 class="t2">SECRETARY</h1><h1 class="t2 t3">SECRETARY</h1>
+<p>✦ study buddy ✦ 学習 ✦ 2026 ✦</p>
+</header>
+<main>
+
+<div class="box">
+<h2>🎀 Dnes</h2>
+<div id="todayBox"></div>
+</div>
+
+<div class="box">
+<h2>📅 Nový test</h2>
+<div class="row">
+<div><label>Předmět</label><input type="text" id="tSubj" placeholder="např. Biologie"></div>
+<div><label>Datum testu</label><input type="date" id="tDate"></div>
+</div>
+<div class="row">
+<div><label>Jak moc se potřebuju učit</label>
+<select id="tLevel"><option value="1">Trochu (3 dny před, 15 min)</option><option value="2" selected>Středně (4 dny, 20 min)</option><option value="3">Hodně (každý den týden, 30 min)</option></select></div>
+<div><label>Sada kartiček (volitelné)</label><select id="tDeck"></select></div>
+</div>
+<button id="tAdd">Přidat test</button>
+<div class="msg" id="tMsg"></div>
+</div>
+
+<div class="box">
+<h2>🌸 Kalendář</h2>
+<div class="nav"><button class="light" id="prevM">‹</button><b id="monthTitle"></b><button class="light" id="nextM">›</button></div>
+<div class="grid" id="dows"></div>
+<div class="grid" id="cal"></div>
+<div id="dayInfo" class="msg"></div>
+<p class="small">🎀 = test, 🍓 = den procvičování</p>
+<button id="icsBtn">Stáhnout do kalendáře (.ics)</button>
+<div class="small">Soubor otevři v tabletu a přidej do Google Kalendáře. Procvičování se pak ozve jako upozornění.</div>
+</div>
+
+<div class="box" id="importBox">
+<h2>🍰 Přidat kartičky</h2>
+<p class="small">Z NotebookLM: otevři kartičky, klikni na Download a vyber stažený CSV. Nebo vlož text ve tvaru: otázka;odpověď (každá karta na novém řádku).</p>
+<input type="text" id="deckName" placeholder="Název sady (např. Biologie)">
+<p><input type="file" id="file" accept=".csv,.txt,.tsv"></p>
+<textarea id="paste" placeholder="otázka;odpověď"></textarea>
+<button id="addBtn">Přidat kartičky</button>
+<div class="msg" id="importMsg"></div>
+</div>
+
+<div class="box">
+<h2>🍓 Procvičování</h2>
+<select id="deckSel"></select>
+<button id="startBtn">Začít</button>
+<button class="light" id="delBtn">Smazat sadu</button>
+<div class="small" id="dueTxt"></div>
+<div class="streak" id="streakTxt"></div>
+<div class="dots" id="dots"></div>
+<div class="card" id="cardView">Vyber sadu a klikni na Začít.</div>
+<div id="actions">
+<button id="showBtn" disabled>Odhalit</button>
+<button id="yesBtn" disabled>Vím</button>
+<button id="noBtn" disabled>Nevím</button>
+</div>
+<div class="msg" id="quizMsg"></div>
+</div>
+
+</main>
+<script>
+const KEY='secretary_decks_v1', TKEY='secretary_tests_v1', GOAL=5;
+const INTERVALS=[0,1,2,4,8,16];
+const OFFS={1:[3,1],2:[5,3,2,1],3:[7,6,5,4,3,2,1]}, MINS={1:15,2:20,3:30};
+const MONTHS=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>new Date(s+'T00:00:00');
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return fmt(d)};
+const today=()=>fmt(new Date());
+const diff=(a,b)=>Math.round((pd(a)-pd(b))/86400000);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let decks=JSON.parse(localStorage.getItem(KEY)||'{}');
+let tests=JSON.parse(localStorage.getItem(TKEY)||'[]');
+let queue=[],cur=null,streak=0;
+let view=new Date();view.setDate(1);
+let selDay=today();
+Object.values(decks).forEach(a=>a.forEach(c=>{if(c.box==null)c.box=0;if(!c.due)c.due=today()}));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(decks));
+const saveT=()=>localStorage.setItem(TKEY,JSON.stringify(tests));
+
+function parseRows(text){
+  text=text.replace(/^\uFEFF/,'');
+  const first=text.split(/\r?\n/)[0]||'';
+  const d=['\t',';',','].find(c=>first.includes(c))||';';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch=='"'){ if(text[i+1]=='"'){f+='"';i++} else q=false } else f+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==d){row.push(f);f=''}
+    else if(ch=='\n'||ch=='\r'){ if(ch=='\r'&&text[i+1]=='\n')i++; row.push(f);f=''; if(row.some(x=>x.trim()))rows.push(row); row=[] }
+    else f+=ch;
+  }
+  row.push(f); if(row.some(x=>x.trim()))rows.push(row);
+  let cards=rows.filter(r=>r.length>=2).map(r=>({q:r[0].trim(),a:r[1].trim(),box:0,due:today()})).filter(c=>c.q&&c.a);
+  if(cards.length&&/^(front|question|otazka|otázka|přední)/i.test(cards[0].q))cards.shift();
+  return cards;
+}
+
+function deckOptions(sel,withNone){
+  const names=Object.keys(decks);
+  const keep=sel.value;
+  sel.innerHTML=(withNone?'<option value="">Žádná</option>':'')+(names.length||withNone?names.map(n=>`<option value="${esc(n)}">${esc(n)} (${decks[n].length})</option>`).join(''):'<option value="">Zatím žádná sada</option>');
+  if(keep&&names.includes(keep))sel.value=keep;
+}
+function refresh(){deckOptions($('deckSel'),false);deckOptions($('tDeck'),true);updDue();renderAll()}
+function dueCount(n){return decks[n]?decks[n].filter(c=>c.due<=today()).length:0}
+function updDue(){const n=$('deckSel').value;$('dueTxt').textContent=n&&decks[n]?`K opakování dnes: ${dueCount(n)} z ${decks[n].length}`:''}
+
+function eventsByDate(){
+  const m={};const t0=today();
+  tests.forEach(t=>{
+    (m[t.date]=m[t.date]||[]).push({type:'test',t});
+    (OFFS[t.level]||[]).forEach(o=>{
+      const d=addDays(t.date,-o);
+      (m[d]=m[d]||[]).push({type:'practice',t,min:MINS[t.level],left:o});
+    });
+  });
+  return m;
+}
+function renderCal(){
+  const ev=eventsByDate();
+  $('dows').innerHTML=['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<div class="dow">${x}</div>`).join('');
+  const y=view.getFullYear(),mo=view.getMonth();
+  $('monthTitle').textContent=MONTHS[mo]+' '+y;
+  const lead=(new Date(y,mo,1).getDay()+6)%7;
+  const dim=new Date(y,mo+1,0).getDate();
+  let h='';
+  for(let i=0;i<lead;i++)h+='<div class="day empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=y+'-'+pad(mo+1)+'-'+pad(d);
+    const e=ev[ds]||[];
+    const icons=(e.some(x=>x.type=='test')?'🎀':'')+(e.some(x=>x.type=='practice')?'🍓':'');
+    h+=`<button class="day${ds==today()?' today':''}${ds==selDay?' sel':''}" data-d="${ds}">${d}<span class="ic">${icons}</span></button>`;
+  }
+  $('cal').innerHTML=h;
+  $('cal').querySelectorAll('.day[data-d]').forEach(b=>b.onclick=()=>{selDay=b.dataset.d;renderCal();renderDay()});
+}
+function renderDay(){
+  const e=eventsByDate()[selDay]||[];
+  const head=`<b>${pd(selDay).getDate()}. ${pd(selDay).getMonth()+1}.</b><br>`;
+  $('dayInfo').innerHTML=head+(e.length?e.map(x=>x.type=='test'?`<div class="item"><span>🎀 Test: ${esc(x.t.subject)}</span><button data-del="${x.t.id}">Smazat</button></div>`:`<div class="item"><span>🍓 Procvičit ${esc(x.t.subject)} (${x.min} min)</span></div>`).join(''):'Nic naplánováno.');
+  $('dayInfo').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Smazat test?')){tests=tests.filter(t=>t.id!=b.dataset.del);saveT();renderAll()}});
+}
+function renderToday(){
+  const t0=today();const e=eventsByDate()[t0]||[];
+  const up=tests.filter(t=>t.date>=t0).sort((a,b)=>a.date<b.date?-1:1);
+  let h='';
+  const pr=e.filter(x=>x.type=='practice'),ts=e.filter(x=>x.type=='test');
+  ts.forEach(x=>h+=`<div class="item">🎀 Dnes máš test: ${esc(x.t.subject)}. Držím palce!</div>`);
+  pr.forEach(x=>{
+    const dn=x.t.deck&&decks[x.t.deck]?` · k opakování ${dueCount(x.t.deck)} karet`:'';
+    h+=`<div class="item"><span>🍓 ${esc(x.t.subject)}, ${x.min} min (test za ${x.left} ${x.left==1?'den':x.left<5?'dny':'dní'})${dn}</span>${x.t.deck&&decks[x.t.deck]?`<button data-go="${esc(x.t.deck)}">Procvičit</button>`:''}</div>`;
+  });
+  if(!h)h=up.length?`<div class="item">Dnes volno. Nejbližší test: ${esc(up[0].subject)} za ${diff(up[0].date,t0)} dní.</div>`:'<div class="item">Zatím žádné testy. Přidej první níže. ♡</div>';
+  $('todayBox').innerHTML=h;
+  $('todayBox').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('deckSel').value=b.dataset.go;updDue();startQuiz();$('cardView').scrollIntoView({behavior:'smooth'})});
+}
+function renderAll(){renderToday();renderCal();renderDay()}
+
+$('prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+$('nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+$('tAdd').onclick=()=>{
+  const s=$('tSubj').value.trim(),d=$('tDate').value;
+  if(!s||!d){$('tMsg').textContent='Napiš předmět a datum.';return}
+  if(d<today()){$('tMsg').textContent='Ten den už byl.';return}
+  tests.push({id:Date.now(),subject:s,date:d,level:+$('tLevel').value,deck:$('tDeck').value});
+  saveT();$('tSubj').value='';$('tMsg').textContent='Test přidán, procvičování je v kalendáři. 🎀';
+  selDay=d;view=pd(d);view.setDate(1);renderAll();
+};
+
+function icsEsc(s){return String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n')}
+$('icsBtn').onclick=()=>{
+  const t0=today();const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Secretary//CZ//'];
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ymd=s=>s.replace(/-/g,'');
+  let n=0;
+  tests.forEach(t=>{
+    if(t.date>=t0){
+      L.push('BEGIN:VEVENT',`UID:test-${t.id}@secretary`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(t.date)}`,`DTEND;VALUE=DATE:${ymd(addDays(t.date,1))}`,`SUMMARY:${icsEsc('Test: '+t.subject)}`,'BEGIN:VALARM','TRIGGER:-PT15H','ACTION:DISPLAY','DESCRIPTION:Zítra test','END:VALARM','END:VEVENT');n++;
+    }
+    (OFFS[t.level]||[]).forEach(o=>{
+      const d=addDays(t.date,-o);if(d<t0)return;
+      const end=17*60+MINS[t.level];
+      L.push('BEGIN:VEVENT',`UID:pr-${t.id}-${o}@secretary`,`DTSTAMP:${stamp}`,`DTSTART:${ymd(d)}T170000`,`DTEND:${ymd(d)}T${pad(Math.floor(end/60))}${pad(end%60)}00`,`SUMMARY:${icsEsc('Procvičovat: '+t.subject)}`,'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:Čas na procvičování','END:VALARM','END:VEVENT');n++;
+    });
+  });
+  L.push('END:VCALENDAR');
+  if(!n){alert('Nejdřív přidej test.');return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));
+  a.download='secretary.ics';document.body.appendChild(a);a.click();a.remove();
+};
+
+function dots(){
+  $('dots').innerHTML=Array.from({length:GOAL},(_,i)=>`<span class="${i<streak?'on':''}"></span>`).join('');
+  $('streakTxt').textContent=`Správně v řadě: ${streak} / ${GOAL}`;
+}
+async function readFile(f){
+  const buf=await f.arrayBuffer();
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}
+  catch(e){return new TextDecoder('windows-1250').decode(buf)}
+}
+$('addBtn').onclick=async()=>{
+  let text=$('paste').value;const f=$('file').files[0];
+  if(f)text=await readFile(f);
+  const cards=parseRows(text);
+  if(!cards.length){$('importMsg').textContent='Nenašla jsem žádné kartičky. Zkontroluj formát: otázka;odpověď';return}
+  const name=$('deckName').value.trim()||(f?f.name.replace(/\.[^.]+$/,''):'Moje kartičky');
+  decks[name]=(decks[name]||[]).concat(cards);
+  save();refresh();$('deckSel').value=name;updDue();
+  $('importMsg').textContent=`Přidáno ${cards.length} kartiček do sady „${name}“. 🎀`;
+  $('paste').value='';$('file').value='';
+};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function next(){
+  const cards=decks[$('deckSel').value];
+  if(!queue.length){const due=cards.filter(c=>c.due<=today());queue=shuffle((due.length?due:cards).slice())}
+  cur=queue.pop();
+  $('cardView').textContent=cur.q;
+  $('showBtn').disabled=false;$('yesBtn').disabled=true;$('noBtn').disabled=true;
+}
+function startQuiz(){
+  const n=$('deckSel').value;
+  if(!n||!decks[n]){$('quizMsg').textContent='Nejdřív přidej kartičky.';return}
+  streak=0;queue=[];dots();
+  const dc=dueCount(n);
+  $('quizMsg').textContent=dc?'':'Dnes je vše splněno, procvičuju všechny karty navíc.';
+  next();
+}
+$('startBtn').onclick=startQuiz;
+$('deckSel').onchange=updDue;
+$('showBtn').onclick=()=>{$('cardView').textContent=cur.a;$('showBtn').disabled=true;$('yesBtn').disabled=false;$('noBtn').disabled=false};
+function answer(ok){
+  if(ok){
+    cur.box=Math.min((cur.box||0)+1,INTERVALS.length-1);
+    cur.due=addDays(today(),INTERVALS[cur.box]);
+    streak++;$('quizMsg').textContent='Správně! ✨';
+  }else{
+    cur.box=0;cur.due=today();
+    queue.unshift(cur);
+    streak=0;$('quizMsg').textContent='Nevadí, tahle karta se ještě vrátí.';
+  }
+  save();dots();updDue();renderToday();
+  if(streak>=GOAL){
+    $('cardView').textContent='🎀 Hotovo! 5 správně v řadě! ✨';
+    $('quizMsg').textContent='Skvělá práce.';
+    $('showBtn').disabled=true;$('yesBtn').disabled=true;$('noBtn').disabled=true;
+    return;
+  }
+  next();
+}
+$('yesBtn').onclick=()=>answer(true);
+$('noBtn').onclick=()=>answer(false);
+$('delBtn').onclick=()=>{
+  const n=$('deckSel').value;
+  if(n&&confirm(`Smazat sadu „${n}“?`)){delete decks[n];save();refresh()}
+};
+refresh();dots();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
